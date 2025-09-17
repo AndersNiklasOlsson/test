@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ljudapp</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2196F3">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ljudapp">
+    
+    <!-- Manifest för fullskärm -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiTGp1ZGFwcCIsInNob3J0X25hbWUiOiJManVkYXBwIiwiZGVzY3JpcHRpb24iOiJFbiBhanVkYXBwIGbDtnIgYXR0IGx5c3NuYSBww6UgZGluYSBmYXZvcml0bGp1ZCIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5IjoiZnVsbHNjcmVlbiIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzY2N2VlYSIsInRoZW1lX2NvbG9yIjoiIzIxOTZGMyIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LCBQSE4yWnlCM2FXUjBhRDBpTlRBd0lpQm9aV2xuYUhROUlqVXdNQ0JnZG1sbGQwSnZlRDBpTUNCd0lEVXdNQ0ExTVRaSlBqeDZaVU5wUW1kUExYTjFiVzFvUFdWMDJVYlg5SlhCdmVpdjBhWGxqUjNTUnY5MVdNVTFRWWdRMFV1S3U2WmpxejVabz1Qangvc25sQ3NnIiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJzaXplcyI6IjUxMng1MTIifSx7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1qVTJJaUJvWldsbmFIUTlJalkxTmlCZ2RtbGxkMEp2ZUQwaU1DQXdJRFExTmlCRk1qVTJTajRCU2pZeG9XQjVMZEJxYThKdEppVHZvN0VPUW5WRmFJdGZYbnhPWTlCcGhLYnRyYlJwOXFhUlhIZnJDamdqaFVsUkE9UUo4L2MzNnRjc0k9aDA4L21mR2ZTdVpJZz09IiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJzaXplcyI6IjI1NngyNTYifSx7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1USXpJaUJvWldsbmFIUTlJakV5TkNCZ2RtbGxkMEp2ZUQwaU1DQXdJREV5UkNCRk16ZFVqNGxGWWp3VVVoZGF0ek14VzZDRG9yRElBVEZlQWVwOXVxUDB0VlJSMjF2cUQ0QjFSb0hTR2VMZXFOdWJ5RWlaSDl3dWM9UWo4L3AzNnRRc0k9aDY4L1lsaVNUWkV3PT0iLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCIsInNpemVzIjoiMTI4eDEyOCJ9XX0=">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            min-height: 100dvh; /* Dynamisk viewport höjd */
+            overflow-x: hidden;
+            overflow-y: auto;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            
+            /* PWA Fullscreen optimering */
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            
+            /* iOS Safari specifikt */
+            -webkit-overflow-scrolling: touch;
+            
+            /* Dölj adressfält på mobil */
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        /* Förhindra scrollning på body när PWA är installerad */
+        body.pwa-mode {
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 100vw;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 20px) 20px;
+            
+            /* För enheter med notch/kamera-hål */
+            padding-top: max(env(safe-area-inset-top), 20px);
+            padding-bottom: max(env(safe-area-inset-bottom), 20px);
+            
+            /* Scrollbar när behövs */
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 300;
+        }
+        
+        h2 {
+            color: #555;
+            margin-bottom: 25px;
+            font-size: 24px;
+            font-weight: 300;
+        }
+        
+        .button-grid {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+        
+        .btn:hover, .btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+        }
+        
+        .install-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .install-main-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            font-size: 18px;
+            font-weight: 600;
+            padding: 18px 30px;
+            margin-bottom: 10px;
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4); }
+            to { box-shadow: 0 8px 25px rgba(76, 175, 80, 0.6); }
+        }
+        
+        .install-main-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.5);
+        }
+        
+        .install-main-btn.hidden {
+            display: none;
+        }
+        
+        .install-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin: 0;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .divider {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            margin: 25px 0;
+            position: relative;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .divider::before {
+            left: 0;
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .language-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .category-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .sound-grid {
+            grid-template-columns: 1fr;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .back-btn {
+            background: #666;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        
+        .back-btn:hover {
+            background: #555;
+            box-shadow: 0 4px 15px rgba(102, 102, 102, 0.3);
+        }
+        
+        .sound-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            position: relative;
+        }
+        
+        .sound-btn .play-icon {
+            width: 24px;
+            height: 24px;
+            margin-left: 10px;
+        }
+        
+        .sound-btn.playing {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3); }
+            50% { box-shadow: 0 6px 25px rgba(76, 175, 80, 0.5); }
+            100% { box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3); }
+        }
+        
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transform: translateY(100px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .install-prompt.show {
+            transform: translateY(0);
+        }
+        
+        .install-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        
+        .volume-control {
+            margin: 20px 0;
+        }
+        
+        .volume-slider {
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2196F3;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .screen {
+                padding: 30px 20px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .btn {
+                padding: 12px 16px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Språkval -->
+        <div id="language-screen" class="screen active">
+            <h1>Välj språk / Choose Language</h1>
+            
+            <!-- Installera App knapp -->
+            <div class="install-section">
+                <button id="main-install-btn" class="btn install-main-btn" onclick="installApp()">
+                    📱 Installera som App
+                </button>
+                <p class="install-text">För bästa upplevelse - installera appen på din enhet</p>
+            </div>
+            
+            <div class="divider">eller</div>
+            
+            <div class="button-grid language-grid">
+                <button class="btn" onclick="selectLanguage('sv')">🇸🇪 Svenska</button>
+                <button class="btn" onclick="selectLanguage('en')">🇺🇸 English</button>
+                <button class="btn" onclick="selectLanguage('de')">🇩🇪 Deutsch</button>
+                <button class="btn" onclick="selectLanguage('es')">🇪🇸 Español</button>
+            </div>
+        </div>
+
+        <!-- Startsida/Kategorier -->
+        <div id="category-screen" class="screen">
+            <button class="btn back-btn" onclick="goBack()">← Tillbaka</button>
+            <h2 id="category-title">Välj kategori</h2>
+            <div class="button-grid category-grid">
+                <button class="btn" onclick="selectCategory('nature')">🌿 Naturljud</button>
+                <button class="btn" onclick="selectCategory('meditation')">🧘 Meditation</button>
+                <button class="btn" onclick="selectCategory('rain')">🌧️ Regn & Åska</button>
+                <button class="btn" onclick="selectCategory('ocean')">🌊 Havsljud</button>
+                <button class="btn" onclick="selectCategory('forest')">🌲 Skog</button>
+                <button class="btn" onclick="selectCategory('city')">🏙️ Stadsljud</button>
+            </div>
+        </div>
+
+        <!-- Ljudsida -->
+        <div id="sound-screen" class="screen">
+            <button class="btn back-btn" onclick="goBack()">← Tillbaka</button>
+            <h2 id="sound-title">Naturljud</h2>
+            
+            <div class="volume-control">
+                <label for="volume">Volym:</label>
+                <input type="range" id="volume" class="volume-slider" min="0" max="100" value="50">
+            </div>
+            
+            <div class="button-grid sound-grid" id="sound-list">
+                <!-- Ljudknappar genereras dynamiskt -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Installationsprompt -->
+    <div id="install-prompt" class="install-prompt">
+        <p>Installera appen för en bättre upplevelse!</p>
+        <button class="install-btn" onclick="installApp()">Installera</button>
+        <button class="install-btn" onclick="hideInstallPrompt()" style="background: #666;">Senare</button>
+    </div>
+
+    <!-- Audio element -->
+    <audio id="audio-player" loop preload="none"></audio>
+
+    <script>
+        // App State
+        let currentLanguage = 'sv';
+        let currentCategory = '';
+        let currentAudio = null;
+        let currentPlayingBtn = null;
+        let deferredPrompt = null;
+
+        // Språkdata
+        const translations = {
+            sv: {
+                chooseCategory: 'Välj kategori',
+                back: '← Tillbaka',
+                volume: 'Volym:',
+                categories: {
+                    nature: '🌿 Naturljud',
+                    meditation: '🧘 Meditation', 
+                    rain: '🌧️ Regn & Åska',
+                    ocean: '🌊 Havsljud',
+                    forest: '🌲 Skog',
+                    city: '🏙️ Stadsljud'
+                }
+            },
+            en: {
+                chooseCategory: 'Choose Category',
+                back: '← Back',
+                volume: 'Volume:',
+                categories: {
+                    nature: '🌿 Nature Sounds',
+                    meditation: '🧘 Meditation',
+                    rain: '🌧️ Rain & Thunder', 
+                    ocean: '🌊 Ocean Sounds',
+                    forest: '🌲 Forest',
+                    city: '🏙️ City Sounds'
+                }
+            }
+        };
+
+        // Ljuddata - exempel med Web Audio API för demo-ljud
+        const soundData = {
+            nature: [
+                { name: 'Fågelkvitter', file: 'demo', frequency: 880, type: 'sine' },
+                { name: 'Krickor', file: 'demo', frequency: 440, type: 'triangle' },
+                { name: 'Vind i träd', file: 'demo', frequency: 220, type: 'sawtooth' }
+            ],
+            meditation: [
+                { name: 'Klangskål', file: 'demo', frequency: 256, type: 'sine' },
+                { name: 'Tibetansk skål', file: 'demo', frequency: 512, type: 'sine' },
+                { name: 'Andning', file: 'demo', frequency: 110, type: 'triangle' }
+            ],
+            rain: [
+                { name: 'Lätt regn', file: 'demo', frequency: 200, type: 'white-noise' },
+                { name: 'Kraftigt regn', file: 'demo', frequency: 150, type: 'white-noise' },
+                { name: 'Åska', file: 'demo', frequency: 60, type: 'brown-noise' }
+            ],
+            ocean: [
+                { name: 'Vågor på strand', file: 'demo', frequency: 80, type: 'pink-noise' },
+                { name: 'Djuphav', file: 'demo', frequency: 40, type: 'brown-noise' }
+            ],
+            forest: [
+                { name: 'Djup skog', file: 'demo', frequency: 100, type: 'pink-noise' },
+                { name: 'Löv i vinden', file: 'demo', frequency: 300, type: 'white-noise' }
+            ],
+            city: [
+                { name: 'Kaféljud', file: 'demo', frequency: 250, type: 'pink-noise' },
+                { name: 'Regn på tak', file: 'demo', frequency: 180, type: 'white-noise' }
+            ]
+        };
+
+        // Web Audio API för demo-ljud
+        let audioContext = null;
+        let currentOscillator = null;
+        let currentGainNode = null;
+
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioContext;
+        }
+
+        function createNoise(type, frequency) {
+            const ctx = initAudioContext();
+            const bufferSize = 4096;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                if (type === 'white-noise') {
+                    output[i] = Math.random() * 2 - 1;
+                } else if (type === 'pink-noise') {
+                    output[i] = (Math.random() * 2 - 1) * (1 / Math.sqrt(frequency));
+                } else if (type === 'brown-noise') {
+                    output[i] = (Math.random() * 2 - 1) * (1 / frequency);
+                }
+            }
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+            noise.loop = true;
+            return noise;
+        }
+
+        // PWA Fullscreen hantering
+        function handlePWAMode() {
+            // Kontrollera om appen körs som PWA
+            const isPWA = window.matchMedia('(display-mode: fullscreen)').matches || 
+                         window.matchMedia('(display-mode: standalone)').matches ||
+                         window.navigator.standalone === true;
+            
+            if (isPWA) {
+                document.body.classList.add('pwa-mode');
+                console.log('📱 PWA Fullscreen-läge aktiverat');
+                
+                // Dölj installationsknappen om PWA redan är installerad
+                hideInstallPrompt();
+                const mainInstallBtn = document.getElementById('main-install-btn');
+                if (mainInstallBtn) {
+                    mainInstallBtn.classList.add('hidden');
+                }
+                
+                // Förhindra pull-to-refresh på iOS
+                document.body.style.overscrollBehavior = 'none';
+            }
+            
+            // Lyssna på display-mode ändringar
+            window.matchMedia('(display-mode: fullscreen)').addEventListener('change', (e) => {
+                if (e.matches) {
+                    document.body.classList.add('pwa-mode');
+                    console.log('🔄 Växlade till fullscreen');
+                }
+            });
+        }
+
+        // Förhindra zoom och scroll-beteenden
+        function preventMobileScrolling() {
+            // Förhindra bounce-effekt på iOS
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            // Förhindra dubbeltipp-zoom
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(e) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+
+            // Förhindra pinch-zoom
+            document.addEventListener('gesturestart', function(e) {
+                e.preventDefault();
+            });
+        }
+
+        // Forcera fullscreen när det är möjligt
+        function requestFullscreen() {
+            const elem = document.documentElement;
+            
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+        }
+
+        // Initiera fullscreen-funktionalitet
+        window.addEventListener('load', () => {
+            handlePWAMode();
+            preventMobileScrolling();
+            
+            // På första interaktion, försök fullscreen (om inte PWA)
+            const firstInteraction = () => {
+                const isPWA = window.matchMedia('(display-mode: fullscreen)').matches || 
+                             window.matchMedia('(display-mode: standalone)').matches ||
+                             window.navigator.standalone === true;
+                
+                if (!isPWA) {
+                    // Bara föreslå fullscreen för vanliga webbläsare
+                    setTimeout(() => {
+                        if (confirm('Vill du köra appen i fullskärmsläge för bästa upplevelse?')) {
+                            requestFullscreen();
+                        }
+                    }, 2000);
+                }
+                
+                // Ta bort event listener efter första interaktionen
+                document.removeEventListener('click', firstInteraction);
+                document.removeEventListener('touchstart', firstInteraction);
+            };
+            
+            document.addEventListener('click', firstInteraction, { once: true });
+            document.addEventListener('touchstart', firstInteraction, { once: true });
+        });
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            updateLanguage();
+            showScreen('category-screen');
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            loadSounds(category);
+            showScreen('sound-screen');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goBack() {
+            const currentScreen = document.querySelector('.screen.active').id;
+            stopCurrentAudio();
+            
+            if (currentScreen === 'category-screen') {
+                showScreen('language-screen');
+            } else if (currentScreen === 'sound-screen') {
+                showScreen('category-screen');
+            }
+        }
+
+        function updateLanguage() {
+            const t = translations[currentLanguage];
+            if (t) {
+                document.getElementById('category-title').textContent = t.chooseCategory;
+                document.querySelectorAll('.back-btn').forEach(btn => {
+                    btn.textContent = t.back;
+                });
+                document.querySelector('label[for="volume"]').textContent = t.volume;
+            }
+        }
+
+        function loadSounds(category) {
+            const soundList = document.getElementById('sound-list');
+            const categoryTitle = document.getElementById('sound-title');
+            const t = translations[currentLanguage];
+            
+            categoryTitle.textContent = t?.categories[category] || category;
+            soundList.innerHTML = '';
+
+            soundData[category]?.forEach((sound, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn sound-btn';
+                btn.innerHTML = `
+                    <span>${sound.name}</span>
+                    <span class="play-icon">▶️</span>
+                `;
+                btn.onclick = () => toggleSound(sound, btn);
+                soundList.appendChild(btn);
+            });
+        }
+
+        function toggleSound(sound, button) {
+            if (currentPlayingBtn === button && currentOscillator) {
+                // Stoppa nuvarande ljud
+                stopCurrentAudio();
+            } else {
+                // Stoppa förra ljudet och spela nytt
+                stopCurrentAudio();
+                playSound(sound, button);
+            }
+        }
+
+        function playSound(sound, button) {
+            try {
+                const ctx = initAudioContext();
+                
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+
+                // Skapa gain node för volymkontroll
+                currentGainNode = ctx.createGain();
+                currentGainNode.gain.value = document.getElementById('volume').value / 100;
+                currentGainNode.connect(ctx.destination);
+
+                if (sound.type === 'white-noise' || sound.type === 'pink-noise' || sound.type === 'brown-noise') {
+                    // Skapa brus
+                    currentOscillator = createNoise(sound.type, sound.frequency);
+                } else {
+                    // Skapa oscillator för toner
+                    currentOscillator = ctx.createOscillator();
+                    currentOscillator.type = sound.type;
+                    currentOscillator.frequency.setValueAtTime(sound.frequency, ctx.currentTime);
+                }
+
+                currentOscillator.connect(currentGainNode);
+                currentOscillator.start();
+
+                currentPlayingBtn = button;
+                button.classList.add('playing');
+                button.querySelector('.play-icon').textContent = '⏸️';
+
+            } catch (err) {
+                console.log('Kunde inte spela ljud:', err);
+                // Fallback - visa visuell feedback ändå
+                currentPlayingBtn = button;
+                button.classList.add('playing');
+                button.querySelector('.play-icon').textContent = '⏸️';
+            }
+        }
+
+        function stopCurrentAudio() {
+            if (currentOscillator) {
+                try {
+                    currentOscillator.stop();
+                    currentOscillator.disconnect();
+                } catch (err) {
+                    // Ljudet kanske redan stoppats
+                }
+                currentOscillator = null;
+            }
+
+            if (currentGainNode) {
+                currentGainNode.disconnect();
+                currentGainNode = null;
+            }
+            
+            if (currentPlayingBtn) {
+                currentPlayingBtn.classList.remove('playing');
+                currentPlayingBtn.querySelector('.play-icon').textContent = '▶️';
+                currentPlayingBtn = null;
+            }
+        }
+
+        // Volymkontroll
+        document.getElementById('volume').addEventListener('input', function(e) {
+            const volume = e.target.value / 100;
+            if (currentGainNode) {
+                currentGainNode.gain.value = volume;
+            }
+        });
+
+        // PWA Installation - Förbättrad hantering med bättre debugging
+        let installPromptShown = false;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installPromptShown = true;
+            
+            // Visa huvudinstallationsknappen
+            const mainInstallBtn = document.getElementById('main-install-btn');
+            if (mainInstallBtn) {
+                mainInstallBtn.style.display = 'block';
+                mainInstallBtn.innerHTML = '📱 Installera som App';
+            }
+            
+            console.log('💡 PWA installation är tillgänglig');
+        });
+
+        // Kontrollera PWA installation status
+        window.addEventListener('appinstalled', (e) => {
+            console.log('✅ PWA har installerats framgångsrikt!');
+            const mainInstallBtn = document.getElementById('main-install-btn');
+            if (mainInstallBtn) {
+                mainInstallBtn.innerHTML = '✅ App Installerad!';
+                setTimeout(() => {
+                    mainInstallBtn.classList.add('hidden');
+                }, 2000);
+            }
+        });
+
+        function installApp() {
+            const mainInstallBtn = document.getElementById('main-install-btn');
+            
+            // Kontrollera om redan installerat
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                alert('Appen är redan installerad och körs i app-läge! 🎉');
+                return;
+            }
+            
+            if (deferredPrompt && installPromptShown) {
+                // PWA installation tillgänglig
+                mainInstallBtn.innerHTML = '⏳ Installerar...';
+                
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('✅ PWA installation accepterad');
+                        mainInstallBtn.innerHTML = '✅ Installeras...';
+                    } else {
+                        console.log('❌ PWA installation avvisad');
+                        mainInstallBtn.innerHTML = '📱 Installera som App';
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                // Fallback - visa instruktioner (fungerar alltid)
+                mainInstallBtn.innerHTML = '📖 Se instruktioner';
+                showInstallInstructions();
+                
+                // Återställ knapptext efter 3 sekunder
+                setTimeout(() => {
+                    mainInstallBtn.innerHTML = '📱 Installera som App';
+                }, 3000);
+            }
+        }
+
+        function showInstallInstructions() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const isAndroid = /Android/.test(navigator.userAgent);
+            const isChrome = /Chrome/.test(navigator.userAgent);
+            const isFirefox = /Firefox/.test(navigator.userAgent);
+            
+            let message = '';
+            
+            if (isIOS) {
+                message = `📱 INSTALLERA PÅ iPhone/iPad:
+
+1. Tryck på DELNINGSKNAPPEN (⬆️) längst ner i Safari
+2. Scrolla ner och välj "Lägg till på hemskärm"  
+3. Tryck "Lägg till" för att installera
+
+✨ Appen öppnas då i FULLSKÄRM som en riktig app!`;
+
+            } else if (isAndroid && isChrome) {
+                message = `📱 INSTALLERA PÅ Android (Chrome):
+
+1. Tryck på MENYKNAPPEN (⋮) uppe till höger
+2. Välj "Installera app" eller "Lägg till på startskärmen"
+3. Tryck "Installera" för att bekräfta
+
+✨ Appen körs då i FULLSKÄRM utan webbläsarbar!`;
+
+            } else if (isAndroid) {
+                message = `📱 INSTALLERA PÅ Android:
+
+1. Tryck på MENYKNAPPEN i webbläsaren
+2. Välj "Lägg till på startskärmen"  
+3. Följ instruktionerna för att installera
+
+✨ Appen körs då som en egen app!`;
+
+            } else if (isChrome) {
+                message = `💻 INSTALLERA PÅ Desktop (Chrome):
+
+1. Leta efter INSTALLATIONSIKONEN (⬇️) i adressfältet
+2. Eller tryck på ⋮ → "Installera Ljudapp..."
+3. Klicka "Installera" för att bekräfta
+
+✨ Appen körs då som ett eget fönster!`;
+
+            } else if (isFirefox) {
+                message = `💻 INSTALLERA PÅ Desktop (Firefox):
+
+1. Tryck på MENYKNAPPEN (☰) uppe till höger
+2. Välj "Installera den här webbplatsen som app"
+3. Följ instruktionerna för att installera
+
+✨ Appen körs då som ett eget fönster!`;
+
+            } else {
+                message = `💻 INSTALLERA SOM APP:
+
+1. Leta efter installations-ikonen i webbläsaren
+2. Eller gå till webbläsarens meny 
+3. Välj "Installera som app" eller liknande
+
+✨ Appen körs då som en egen applikation!
+
+💡 TIP: Efter publicering fungerar installationen automatiskt!`;
+            }
+            
+            // Visa som en snygg alert-ersättare
+            showCustomAlert(message);
+        }
+
+        function showCustomAlert(message) {
+            // Skapa en snygg modal istället för alert()
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.8); z-index: 10000;
+                display: flex; align-items: center; justify-content: center;
+                padding: 20px; backdrop-filter: blur(10px);
+            `;
+            
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background: white; padding: 30px; border-radius: 15px;
+                max-width: 400px; text-align: left; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            `;
+            
+            content.innerHTML = `
+                <pre style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; 
+                           white-space: pre-wrap; line-height: 1.5; margin: 0 0 20px 0;
+                           font-size: 14px;">${message}</pre>
+                <button onclick="this.parentElement.parentElement.remove()" 
+                        style="background: #2196F3; color: white; border: none; 
+                               padding: 12px 24px; border-radius: 6px; cursor: pointer;
+                               font-size: 16px; width: 100%;">
+                    👍 Förstått!
+                </button>
+            `;
+            
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+            
+            // Stäng på klick utanför
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+        }
+
+        function hideInstallPrompt() {
+            document.getElementById('install-prompt').classList.remove('show');
+        }
+
+        // Service Worker Registration - Förbättrad version
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Skapa service worker inline för att undvika blob URL-problem
+                const swCode = `
+                const CACHE_NAME = 'ljudapp-v1';
+                
+                self.addEventListener('install', (event) => {
+                    console.log('Service Worker installerat');
+                    self.skipWaiting();
+                });
+
+                self.addEventListener('activate', (event) => {
+                    console.log('Service Worker aktiverat');
+                    event.waitUntil(clients.claim());
+                });
+
+                self.addEventListener('fetch', (event) => {
+                    // Enkel cache-strategi för offline-stöd
+                    if (event.request.method === 'GET') {
+                        event.respondWith(
+                            caches.open(CACHE_NAME).then(cache => {
+                                return cache.match(event.request).then(response => {
+                                    if (response) {
+                                        return response;
+                                    }
+                                    return fetch(event.request).then(fetchResponse => {
+                                        cache.put(event.request, fetchResponse.clone());
+                                        return fetchResponse;
+                                    }).catch(() => {
+                                        // Fallback för offline
+                                        return new Response('Offline - appen fungerar ändå!');
+                                    });
+                                });
+                            })
+                        );
+                    }
+                });
+                `;
+
+                // Registrera service worker med data URL istället för blob
+                const swDataUrl = 'data:application/javascript,' + encodeURIComponent(swCode);
+                
+                navigator.serviceWorker.register(swDataUrl)
+                    .then(reg => {
+                        console.log('✅ Service Worker registrerad framgångsrikt');
+                        
+                        // Kontrollera för uppdateringar
+                        reg.addEventListener('updatefound', () => {
+                            console.log('🔄 Service Worker uppdatering hittad');
+                        });
+                    })
+                    .catch(err => {
+                        console.log('❌ Service Worker registrering misslyckades:', err);
+                        console.log('📱 PWA fungerar ändå utan offline-stöd');
+                    });
+            });
+        } else {
+            console.log('🚫 Service Workers stöds inte i denna webbläsare');
+        }
+
+        // Förhindra zoom på dubbeltipp - flyttad till preventMobileScrolling()
+        
+        // Initiera fullscreen-funktionalitet
+        window.addEventListener('load', () => {
+            handlePWAMode();
+            preventMobileScrolling();
+            
+            // På första interaktion, försök fullscreen (om inte PWA)
+            const firstInteraction = () => {
+                const isPWA = window.matchMedia('(display-mode: fullscreen)').matches || 
+                             window.matchMedia('(display-mode: standalone)').matches ||
+                             window.navigator.standalone === true;
+                
+                if (!isPWA) {
+                    // Bara föreslå fullscreen för vanliga webbläsare
+                    setTimeout(() => {
+                        if (confirm('Vill du köra appen i fullskärmsläge för bästa upplevelse?')) {
+                            requestFullscreen();
+                        }
+                    }, 2000);
+                }
+                
+                // Ta bort event listener efter första interaktionen
+                document.removeEventListener('click', firstInteraction);
+                document.removeEventListener('touchstart', firstInteraction);
+            };
+            
+            document.addEventListener('click', firstInteraction, { once: true });
+            document.addEventListener('touchstart', firstInteraction, { once: true });
+        });
+    </script>
+</body>
+</html>
